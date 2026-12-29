@@ -50,39 +50,35 @@ for (const [x, z] of [[-9, 0], [9, 0], [-9, 88], [9, 88]]) {
   drum(x, z, .22, 43.2, 46.5);
 }
 
-// Gibbs Building: three storeys on a basement, pediment over the arch.
-// LEAN slides its back to the right, so that its south end shows like the Chapel's side does.
-const GX = 25, GW = 65, GD = 24, LEAN = .42, GZ = 28, GM = GX + GW / 2;
+// Gibbs Building: 17 bays, three storeys on a basement, pediment over the arch
+const GX = 25, GW = 72, GZ = 28, GM = GX + GW / 2;
 const gibbs = (x, y, z, f) => {
+  if (f === 0) return .86;
   if (f === 1) return .8;
-  if (f === 0) {
-    if (y > 15) return y < 15.7 ? .3 : .95;
-    if (Math.abs(y - 4.3) < .28) return .45;
-    return z > GZ && Math.abs(mod(z - GZ, 8) - 4) < 1.5 && ((y > 1.4 && y < 3.2) || (y > 5.4 && y < 8.9) || (y > 10.4 && y < 13.4)) ? .1 : .9;
-  }
-  const u = x - GM, b = GW / 15, p = mod(u + b / 2, b) - b / 2;
-  if (y > 16.2) return mod(x, .9) < .35 ? .35 : .74;
+  const u = x - GM, b = GW / 17, p = mod(u + b / 2, b) - b / 2;
+  if (y > 16.2) return .84;
   if (y > 15) return y < 15.5 ? .2 : .9;
+  // The sun is on the right, so the arch section throws a shadow to its left
+  const dark = u < -6.6 && u > -9.8 ? .45 : y > 14 ? .6 : 1;
   if (Math.abs(u) < b * 1.5) {
     if (arch(u, y, 2.3, 7.2, 1)) return .03;
     if (y > 9.8 && y < 9.8 + 4 * Math.sqrt(Math.max(0, 1 - (u / 4.2) ** 2))) return Math.abs(Math.abs(u) - 1.5) < .3 ? .6 : .08;
     return .72;
   }
-  if (Math.abs(y - 4.3) < .28) return .28;
+  if (Math.abs(y - 4.3) < .28) return .28 * dark;
   const w = Math.abs(p) < .85;
   if (w && ((y > 1.4 && y < 3.2) || (y > 5.4 && y < 8.9) || (y > 10.4 && y < 13.4))) return .07;
-  return y < 4 ? .5 : .66;
+  return (y < 4 ? .5 : .72) * dark;
 };
-const first = shapes.length;
-box(GX, GX + GW, 0, 17.2, GZ, GZ + GD, gibbs);
-box(GM - 6.6, GM + 6.6, 0, 16.2, GZ - 3, GZ, gibbs);
-box(GM - 7.4, GM + 7.4, 16.2, 21, GZ - 3.2, GZ, (x, y, z, f) => {
+box(GX, GX + GW, 0, 17.2, GZ, GZ + 15, gibbs);
+box(GM - 6.6, GM + 6.6, 0, 16.2, GZ - 5, GZ, gibbs);
+box(GM - 7.4, GM + 7.4, 16.2, 21, GZ - 5.4, GZ + 4, (x, y, z, f) => {
   const top = 21 - Math.abs(x - GM) * .62;
-  return y > top ? -1 : f !== 2 ? .9 : y > top - .7 || y < 16.9 ? .3 : .82;
+  return y > top ? -1 : f !== 2 ? .3 : y > top - .7 || y < 16.9 ? .3 : .92;
 });
-for (let i = 0; i < 6; i++) { const x = GX + 5.5 + i * 10.8; box(x - 1.1, x + 1.1, 17, 21.2, GZ + 8, GZ + 11); }
-for (let i = 0; i < 4; i++) box(GX + 1.5 + i, GX + GW - 1.5 - i, 17.2 + i * .6, 17.8 + i * .6, GZ + 2 + i * 2, GZ + GD - 2 - i * 2, (x, y, z, f) => f === 0 ? .5 : .3);
-for (const s of shapes.slice(first)) s.lean = LEAN;
+// The roof slopes back behind the parapet, and in from both ends
+for (let i = 0; i < 5; i++) box(GX + 1.5 + i * 1.3, GX + GW - 1.5 - i * 1.3, 17.2 + i * .6, 17.8 + i * .6, GZ + 1.5 + i * 1.3, GZ + 13.5 - i * 1.3, () => .38);
+for (let i = 0; i < 6; i++) { const x = GX + 6 + i * 12; box(x - 1.1, x + 1.1, 17, 22.4, GZ + 6, GZ + 8, (x, y, z, f) => y > 21.6 ? .3 : LIT[f]); }
 
 // Left edge: the side of Clare that runs along the lawn
 box(-28, -17, 0, 15.4, -70, 30, (x, y, z, f) => {
@@ -167,16 +163,15 @@ function draw(time) {
   for (const p of punt) { p.x0 = px + p.dx0; p.x1 = px + p.dx1; }
   for (const s of [...shapes, ...punt]) {
     let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
-    const lean = s.lean || 0, lx = ox - lean * (oz - GZ);
-    for (const z of [s.z0 - oz, s.z1 - oz]) { a = Math.min(a, (s.x0 - lx) / z + lean); b = Math.max(b, (s.x1 - lx) / z + lean); c = Math.min(c, (s.y0 - oy) / z); d = Math.max(d, (s.y1 - oy) / z); }
+    for (const z of [s.z0 - oz, s.z1 - oz]) { a = Math.min(a, (s.x0 - ox) / z); b = Math.max(b, (s.x1 - ox) / z); c = Math.min(c, (s.y0 - oy) / z); d = Math.max(d, (s.y1 - oy) / z); }
     const i0 = Math.max(0, Math.floor((a - left) / du - .5)), i1 = Math.min(NX - 1, Math.ceil((b - left) / du)), j0 = Math.max(0, Math.floor((TOP - d) / dv - .5)), j1 = Math.min(NY - 1, Math.ceil((TOP - c) / dv));
     for (let j = j0; j <= j1; j++) { const v = TOP - (j + .5) * dv; for (let i = i0; i <= i1; i++) {
       const u = left + (i + .5) * du, n = j * NX + i; let t, L;
       if (s.k === 0) {
-        const w = u - lean, xa = ((w > 0 ? s.x0 : s.x1) - lx) / w, xb = ((w > 0 ? s.x1 : s.x0) - lx) / w, ya = ((v > 0 ? s.y0 : s.y1) - oy) / v, yb = ((v > 0 ? s.y1 : s.y0) - oy) / v, za = s.z0 - oz;
+        const xa = ((u > 0 ? s.x0 : s.x1) - ox) / u, xb = ((u > 0 ? s.x1 : s.x0) - ox) / u, ya = ((v > 0 ? s.y0 : s.y1) - oy) / v, yb = ((v > 0 ? s.y1 : s.y0) - oy) / v, za = s.z0 - oz;
         t = Math.max(xa, ya, za); if (t > Math.min(xb, yb, s.z1 - oz) || t >= dep[n]) continue;
         const f = t === za ? 2 : t === xa ? 0 : 1;
-        L = s.tex ? s.tex(lx + w * t, oy + v * t, oz + t, f) : LIT[f];
+        L = s.tex ? s.tex(ox + u * t, oy + v * t, oz + t, f) : LIT[f];
         if (L < 0) continue;
       } else if (s.k === 1) {
         const ex = ox - s.cx, ez = oz - s.cz, A = u * u + 1, B = ex * u + ez, C = ex * ex + ez * ez - s.r * s.r, D = B * B - A * C;
