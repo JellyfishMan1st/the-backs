@@ -1,0 +1,16 @@
+# The name at the top of the site
+title: The Backs
+
+# Change false to true if you ever want Google to list the site
+show_in_search_engines: false
+
+# You shouldn't need to touch anything below here
+timezone: Europe/London
+future: true
+permalink: /:title/
+defaults:
+  - scope: {path: "", type: posts}
+    values: {layout: post}
+kramdown:
+  smart_quotes: ["apos", "apos", "quot", "quot"]
+exclude: [README.md]

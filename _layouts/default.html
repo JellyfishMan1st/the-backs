@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>{% if page.title %}{{ page.title | escape }} - {% endif %}{{ site.title | escape }}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{% unless site.show_in_search_engines %}<meta name="robots" content="noindex">
+{% endunless %}<link rel="stylesheet" href="{{ layout.root }}assets/style.css">
+</head>
+<body>
+<span id="probe" aria-hidden="true"></span>
+<div id="page">
+<div class="art edge" id="ft" aria-hidden="true"><pre></pre><pre></pre></div>
+<div class="art edge" id="fl" aria-hidden="true"><pre></pre><pre></pre></div>
+<div class="art edge" id="fr" aria-hidden="true"><pre></pre><pre></pre></div>
+<div class="art edge" id="fb" aria-hidden="true"><pre></pre><pre></pre></div>
+{{ content }}
+</div>
+<script src="{{ layout.root }}assets/scene.js"></script>
+{% if page.art == "fountain" %}<script src="{{ layout.root }}assets/fountain.js"></script>
+{% endif %}</body>
+</html>

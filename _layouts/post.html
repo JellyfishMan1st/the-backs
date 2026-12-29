@@ -1,0 +1,15 @@
+---
+layout: default
+root: "../"
+---
+<main>
+<article>
+{% if page.art == "fountain" %}<div class="art statue" id="fountain" role="img" aria-label="The fountain in Front Court, King's College, with Henry VI on top in a Christmas hat, drawn in text characters"><pre></pre><pre></pre></div>
+{% endif %}<h2>{{ page.title | escape }}</h2>
+<time datetime="{{ page.date | date: "%Y-%m-%d" }}">{{ page.date | date: "%-d %B %Y" }}</time>
+{{ content }}</article>
+<nav aria-label="Posts"><a href="../">&lt;- all posts</a>
+{% if page.previous %}<br><a href="../{{ page.previous.slug }}/">older: {{ page.previous.title | escape }}</a>
+{% endif %}{% if page.next %}<br><a href="../{{ page.next.slug }}/">newer: {{ page.next.title | escape }}</a>
+{% endif %}</nav>
+</main>
