@@ -110,20 +110,32 @@ tree(-29, 5.5, 9, 4.5, 6);
 // The punt, which drifts along the river: a flat cut-out, facing us.
 // u runs along the boat from its middle, h is the height above the water.
 // Each line is a stroke: from u, h to u, h, then its half thickness.
-const PUNT_Z = -122, STROKES = [
-  [2.75, .5, 2.95, 1.25, .1], [3.3, .5, 3.1, 1.25, .1],  // legs
-  [3.03, 1.3, 3, 1.8, .22], [2.98, 2.28, 2.98, 2.32, .2], // body, head
-  [3.05, 1.85, 3.66, 2.1, .08], [3.05, 1.7, 3.85, 1.6, .08], // arms
-  [4.55, 0, 3.4, 3.9, .055], // pole
-  [-1.75, .5, -2, 1.05, .2], [-2.02, 1.45, -2.02, 1.47, .16], // two passengers, leaning back
+const PUNT_Z = -122;
+const PASSENGERS = [
+  [-1.75, .5, -2, 1.05, .2], [-2.02, 1.45, -2.02, 1.47, .16],
   [.35, .5, .1, 1.05, .2], [.08, 1.45, .08, 1.47, .16],
 ];
+let strokes = [];
+// One push takes five seconds: lean on the pole as the boat slides past it, then lift it and swing it forward
+function pose(time) {
+  const p = mod(time / 5, 1), push = p < .55, ease = k => (1 - Math.cos(Math.PI * k)) / 2;
+  const s = push ? ease(p / .55) : 1 - ease((p - .55) / .45), lift = push ? 0 : .7 * Math.sin(Math.PI * (p - .55) / .45);
+  const tilt = .06 + .36 * s, foot = 3.55 + 1.1 * s, lean = .4 * s;
+  const along = h => [foot - h * Math.tan(tilt), h + lift];  // a point on the pole
+  const [topU, topH] = along(4), [highU, highH] = along(2.2 - .45 * s), [lowU, lowH] = along(1.75 - .45 * s);
+  strokes = [...PASSENGERS,
+    [2.75, .5, 2.95 + lean * .4, 1.25, .1], [3.3, .5, 3.1 + lean * .4, 1.25, .1],  // legs
+    [3.03 + lean * .4, 1.3, 3 + lean, 1.8, .22], [2.98 + lean * 1.2, 2.28, 2.98 + lean * 1.2, 2.32, .2],  // body, head
+    [3.05 + lean, 1.85, highU, highH, .08], [3.05 + lean, 1.7, lowU, lowH, .08],  // arms
+    [foot, lift, topU, topH, .055],  // pole
+  ];
+}
 const punt = (u, h) => {
   // Dark on a light page, light on a dark one, with a clear edge around it
   const paint = L => dark ? 1 - L : L;
   if (h < .52 && Math.abs(u) < 3.85 && h > (Math.abs(u) - 2.7) * .3) return paint(h > .4 ? .02 : .3);
   let gap = Math.abs(u) < 3.85 ? h - .52 : 1;
-  for (const [a, b, c, d, r] of STROKES) {
+  for (const [a, b, c, d, r] of strokes) {
     const p = c - a, q = d - b, k = Math.max(0, Math.min(1, ((u - a) * p + (h - b) * q) / (p * p + q * q)));
     gap = Math.min(gap, Math.hypot(u - a - p * k, h - b - q * k) - r);
   }
@@ -230,8 +242,11 @@ function draw(time) {
   }
   dep.set(fixed[0]); ink.set(fixed[1]); mat.set(fixed[2]);
   const px = 62 + 12 * Math.sin(time * .05);
-  cast({ k: 0, x0: px - 4.2, x1: px + 5, y0: WATER_Y, y1: WATER_Y + 4.1, z0: PUNT_Z, z1: PUNT_Z + .01, mat: STONE,
-    tex: (x, y, z, f) => f === 2 ? punt(x - px, y - WATER_Y) : -1 });
+  // The boat swings round at each end, so he always stands at the back and pushes it forwards
+  const turn = Math.max(-1, Math.min(1, Math.cos(time * .05) * 6)), facing = Math.abs(turn) < .2 ? (turn < 0 ? -.2 : .2) : turn;
+  pose(time);
+  cast({ k: 0, x0: px - 5.2, x1: px + 5.2, y0: WATER_Y, y1: WATER_Y + 5, z0: PUNT_Z, z1: PUNT_Z + .01, mat: STONE,
+    tex: (x, y, z, f) => f === 2 ? punt((px - x) / facing, y - WATER_Y) : -1 });
   for (let j = 0; j < NY; j++) { const v = TOP - (j + .5) * dv; if (v >= 0) continue; const t = (WATER_Y - oy) / v;
     for (let i = 0; i < NX; i++) { const n = j * NX + i; if (mat[n] !== WATER) continue;
       const u = LEFT + (i + .5) * du, x = ox + (u * COS - SIN) * t, z = oz + (COS + u * SIN) * t;
