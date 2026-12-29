@@ -107,14 +107,28 @@ for (const z of [-58, -46, -30, -14, 10, 34]) box(105, 107, 10, 17.5, z - 1.4, z
 // Trees
 tree(-29, 5.5, 9, 4.5, 6);
 
-// The punt, which drifts along the river
-const punt = [
-  { k: 0, dx0: -4.2, dx1: 4.2, y0: -1.6, y1: -0.85, z0: -119, z1: -117.6, tex: (x, y) => y > -1.05 ? .8 : .12 },
-  { k: 0, dx0: 3.1, dx1: 3.65, y0: -0.85, y1: 0.45, z0: -118.6, z1: -118, tex: () => .1 },
-  { k: 0, dx0: 3.18, dx1: 3.57, y0: 0.5, y1: 0.95, z0: -118.6, z1: -118, tex: () => .3 },
-  { k: 0, dx0: 3.95, dx1: 4.1, y0: -1.6, y1: 2.8, z0: -118.6, z1: -118.4, tex: () => .2 },
-  { k: 0, dx0: -1.6, dx1: -1, y0: -0.85, y1: 0, z0: -118.6, z1: -118, tex: () => .15 },
-].map(p => ({ ...p, x0: 0, x1: 0, mat: STONE }));
+// The punt, which drifts along the river: a flat cut-out, facing us.
+// u runs along the boat from its middle, h is the height above the water.
+// Each line is a stroke: from u, h to u, h, then its half thickness.
+const PUNT_Z = -122, STROKES = [
+  [2.75, .5, 2.95, 1.25, .1], [3.3, .5, 3.1, 1.25, .1],  // legs
+  [3.03, 1.3, 3, 1.8, .22], [2.98, 2.28, 2.98, 2.32, .2], // body, head
+  [3.05, 1.85, 3.66, 2.1, .08], [3.05, 1.7, 3.85, 1.6, .08], // arms
+  [4.55, 0, 3.4, 3.9, .055], // pole
+  [-1.75, .5, -2, 1.05, .2], [-2.02, 1.45, -2.02, 1.47, .16], // two passengers, leaning back
+  [.35, .5, .1, 1.05, .2], [.08, 1.45, .08, 1.47, .16],
+];
+const punt = (u, h) => {
+  // Dark on a light page, light on a dark one, with a clear edge around it
+  const paint = L => dark ? 1 - L : L;
+  if (h < .52 && Math.abs(u) < 3.85 && h > (Math.abs(u) - 2.7) * .3) return paint(h > .4 ? .02 : .3);
+  let gap = Math.abs(u) < 3.85 ? h - .52 : 1;
+  for (const [a, b, c, d, r] of STROKES) {
+    const p = c - a, q = d - b, k = Math.max(0, Math.min(1, ((u - a) * p + (h - b) * q) / (p * p + q * q)));
+    gap = Math.min(gap, Math.hypot(u - a - p * k, h - b - q * k) - r);
+  }
+  return gap < 0 && h > .5 ? paint(.05) : gap < .15 && h > .1 ? paint(1) : -1;
+};
 
 // Glyphs: measure how much ink each character puts in a 2 x 3 grid, then match shapes
 const FONT = '"Corner Mono",ui-monospace,Menlo,Consolas,monospace', LINE = 1.15;
@@ -216,7 +230,8 @@ function draw(time) {
   }
   dep.set(fixed[0]); ink.set(fixed[1]); mat.set(fixed[2]);
   const px = 62 + 12 * Math.sin(time * .05);
-  for (const p of punt) { p.x0 = px + p.dx0; p.x1 = px + p.dx1; cast(p); }
+  cast({ k: 0, x0: px - 4.2, x1: px + 5, y0: WATER_Y, y1: WATER_Y + 4.1, z0: PUNT_Z, z1: PUNT_Z + .01, mat: STONE,
+    tex: (x, y, z, f) => f === 2 ? punt(x - px, y - WATER_Y) : -1 });
   for (let j = 0; j < NY; j++) { const v = TOP - (j + .5) * dv; if (v >= 0) continue; const t = (WATER_Y - oy) / v;
     for (let i = 0; i < NX; i++) { const n = j * NX + i; if (mat[n] !== WATER) continue;
       const u = LEFT + (i + .5) * du, x = ox + (u * COS - SIN) * t, z = oz + (COS + u * SIN) * t;
