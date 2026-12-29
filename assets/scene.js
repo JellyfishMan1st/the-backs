@@ -4,6 +4,7 @@
 // The Chapel's west front stands at z = 0 and the river is in front of the lawn.
 // The buildings stand where they do on the map: Clare on the left (north), then
 // the Chapel, the Gibbs Building and the Old Lodge on the right (south).
+// Gibbs is narrower than in real life so that the picture isn't too wide.
 {
 const $ = i => document.getElementById(i);
 const STONE = 1, GREEN = 2, WATER = 3, shapes = [];
@@ -53,11 +54,11 @@ for (const [x, z] of [[-9, 0], [9, 0], [-9, 88], [9, 88]]) {
 }
 
 // Gibbs Building: three storeys on a basement, pediment over the arch (fewer, bigger windows than the real one)
-const GX = 20.5, GW = 72, GZ = -7.5, GM = GX + GW / 2;
+const GX = 20.5, GW = 58, GZ = -7.5, GM = GX + GW / 2;
 const gibbs = (x, y, z, f) => {
   if (f === 0) return .86;
   if (f === 1) return .8;
-  const u = x - GM, b = GW / 13, p = mod(u + b / 2, b) - b / 2;
+  const u = x - GM, b = GW / 11, p = mod(u + b / 2, b) - b / 2;
   if (y > 15) return y < 15.7 ? .25 : .88;
   if (Math.abs(u) < 6.4) {
     if (arch(u, y, 2.3, 7.2, 1)) return .03;
@@ -75,7 +76,7 @@ box(GM - 7.4, GM + 7.4, 16.2, 21, GZ - 1.4, GZ, (x, y, z, f) => {
   const top = 21 - Math.abs(x - GM) * .62;
   return f !== 2 || y > top ? -1 : y > top - .7 || y < 16.9 ? .3 : .82;
 });
-for (let i = 0; i < 6; i++) { const x = GX + 6 + i * 12; box(x - 1.1, x + 1.1, 17, 21.2, GZ + 6, GZ + 8); }
+for (let i = 0; i < 6; i++) { const x = GX + 5 + i * 9.6; box(x - 1.1, x + 1.1, 17, 21.2, GZ + 6, GZ + 8); }
 
 // Clare, Old Court: four ranges round a court, with its long side along the lawn.
 // Drawn with fewer, bigger windows than the real one so that it stays readable.
@@ -97,23 +98,47 @@ for (const z of [-62, -42, -22]) box(-22, -19, 18, 25, z - 1.7, z + 1.7, (x, y, 
 // The Old Lodge: low and Tudor, with battlements, bays and tall chimneys
 const lodge = (x, y, z, f) => {
   if (f === 1) return .85;
-  const u = f === 2 ? x - 104 : z + 50, p = Math.abs(mod(u, 4.35) - 2.17), lit = f === 2 ? .8 : .66;
+  const u = f === 2 ? x - 90 : z + 50, p = Math.abs(mod(u, 4.35) - 2.17), lit = f === 2 ? .8 : .66;
   if (y > 10.6) return mod(u, 2.6) < 1.1 ? -1 : lit;
   if (Math.abs(y - 9.9) < .3) return lit * .5;
   return p < 1.1 && ((y > 1.4 && y < 4.2) || (y > 5.8 && y < 8.6)) ? .08 : lit;
 };
-box(104, 117, 0, 12, -50, -1, lodge);
-for (const z of [-35, -14]) box(101.6, 104, 0, 14.5, z - 3.4, z + 3.4, (x, y, q, f) => {
+box(90, 103, 0, 12, -50, -1, lodge);
+for (const z of [-35, -14]) box(87.6, 90, 0, 14.5, z - 3.4, z + 3.4, (x, y, q, f) => {
   const u = f === 2 ? 9 : Math.abs(q - z), lit = f === 2 ? .8 : .66;
   if (y > 13) return f !== 1 && u > .9 && u < 2.2 ? -1 : lit;
   return u < 2 && ((y > 1.4 && y < 4.4) || (y > 6 && y < 10.6)) ? .08 : lit;
 });
-for (const z of [-43, -25, -8]) box(109.6, 111.8, 11, 20, z - 1.6, z + 1.6, (x, y, q, f) => y > 18.8 ? .3 : LIT[f]);
-for (const x of [104, 117]) { drum(x, -50, 1.6, 0, 15); drum(x, -50, 1, 15, 16.4); drum(x, -50, .5, 16.4, 18); }
+for (const z of [-43, -25, -8]) box(95.6, 97.8, 11, 20, z - 1.6, z + 1.6, (x, y, q, f) => y > 18.8 ? .3 : LIT[f]);
+for (const x of [90, 103]) { drum(x, -50, 1.6, 0, 15); drum(x, -50, 1, 15, 16.4); drum(x, -50, .5, 16.4, 18); }
 
 // Trees
-tree(-8, 4.5, 8, 4.5, 5); tree(-46, 12, 14, 11, 13); tree(-66, 14, 12, 12, 15);
-tree(127, 12, -34, 8, 12); tree(137, 14, -44, 10, 15); tree(133, 6, -62, 6, 6.5);
+tree(-8, 4.5, 8, 4.5, 5); tree(-46, 12, 14, 11, 13); tree(-66, 14, 12, 12, 15); tree(112, 12, -30, 8, 12);
+
+// Behind: the hall with its two lanterns, the gatehouse on King's Parade, rooftops
+// and trees. All drawn in the paler colour, and a bit taller than they really are.
+const FAR = GREEN;
+box(82, 96, 0, 21, 12, 92, (x, y, z, f) => f === 2 ? (y > 19.6 && mod(x, 2.4) < 1 ? -1 : .6) : f === 1 ? .5 : .5, FAR);
+for (const z of [34, 70]) {
+  box(86.6, 91.4, 21, 28, z - 2.4, z + 2.4, (x, y, q, f) => f !== 1 && y < 26.6 && mod(f === 2 ? x : q, 1.6) < .8 ? .1 : .7, FAR);
+  box(87.6, 90.4, 28, 31, z - 1.4, z + 1.4, () => .5, FAR); box(88.7, 89.3, 31, 35, z - .3, z + .3, () => .3, FAR);
+}
+box(GM - 5, GM + 5, 0, 30, 96, 106, (x, y, z, f) => f === 2 && y < 28 && Math.abs(x - GM) < 2 ? .12 : y > 28.6 && mod(x, 2) < .9 ? -1 : .66, FAR);
+for (const d of [-5, 5]) { box(GM + d - 1.1, GM + d + 1.1, 0, 34, 95, 97, () => .55, FAR); box(GM + d - .4, GM + d + .4, 34, 38, 95.6, 96.4, () => .35, FAR); }
+box(GM - 2.6, GM + 2.6, 30, 35, 99, 103, (x, y, z, f) => mod(x - GM + .6, 2) < 1.2 ? .15 : .6, FAR);
+box(GM - 1.5, GM + 1.5, 35, 38, 100, 102, () => .5, FAR); box(GM - .35, GM + .35, 38, 43, 100.6, 101.4, () => .3, FAR);
+for (let i = 0; i < 9; i++) {
+  const w = 11, x = 12 + i * w, h = 25 + 7 * hash(i, 3, 5);
+  box(x, x + w, 0, h + 6, 138, 150, (q, y, z, f) => {
+    const u = Math.abs(q - x - w / 2);
+    if (f !== 2 || y > h + 6 - u * 1.1) return -1;
+    return y > h + 4.4 - u * 1.1 ? .15 : u < 1.3 && y < h && y > h - 3.4 ? .1 : .9;
+  }, FAR);
+  if (i % 2) box(x - 1, x + 1, h - 2, h + 6.5, 144, 146, () => .4, FAR);
+}
+for (const [x, y, r, h] of [[126, 22, 16, 21], [146, 20, 16, 18], [-34, 20, 14, 16]]) tree(x, y, 185, r, h);
+// Clouds: across, up, half-width, height
+const CLOUDS = [[-.27, .115, .05, .014], [-.255, .115, .026, .027], [-.225, .115, .022, .02], [.05, .115, .06, .013], [.035, .115, .026, .03], [.075, .115, .024, .022], [.27, .135, .05, .012], [.285, .135, .026, .026], [.255, .135, .02, .018]];
 
 // The punt, which drifts along the river
 const punt = [
@@ -155,7 +180,7 @@ function pick(a) {
 
 // Where we stand (x, height, z), how far we turn left, and how much we see.
 // The view stays still. Only the river and the punt move.
-const EYE = [77, 20, -186], TURN = .4, LEFT = -.4, SPAN = 1.21, TOP = .165, LOW = -.215, BANK = -82;
+const EYE = [52, 14, -232], TURN = .1, LEFT = -.41, SPAN = .81, TOP = .175, LOW = -.125, BANK = -82;
 const COS = Math.cos(TURN), SIN = Math.sin(TURN);
 let cols = 0, rows = 0, NX = 0, NY = 0, dep, ink, mat, fixed, dark = false, drawn = null;
 function size() {
@@ -216,10 +241,14 @@ function draw(time) {
         if (z > BANK) { mat[n] = GREEN; ink[n] = z < BANK + 2.5 ? .75 : z > 200 ? 0 : (mod(x, 14) < 7 ? .2 : .36) * (z > -16 && z < -11 && x > -13 ? .2 : 1); }
         else mat[n] = WATER;
       } }
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const n = j * NX + i; if (dep[n] < 1e9 || mat[n]) continue;
+      const u = LEFT + (i + .5) * du, v = TOP - (j + .5) * dv;
+      if (CLOUDS.some(([x, y, w, h]) => v > y && ((u - x) / w) ** 2 + ((v - y) / h) ** 2 < 1)) { ink[n] = .13; mat[n] = GREEN; }
+    }
     fixed = [dep.slice(), ink.slice(), mat.slice()]; drawn = dark;
   }
   dep.set(fixed[0]); ink.set(fixed[1]); mat.set(fixed[2]);
-  const px = 2 + 36 * Math.sin(time * .05);
+  const px = 25 + 42 * Math.sin(time * .05);
   for (const p of punt) { p.x0 = px + p.dx0; p.x1 = px + p.dx1; cast(p); }
   for (let j = 0; j < NY; j++) { const v = TOP - (j + .5) * dv; if (v >= 0) continue; const t = -oy / v;
     for (let i = 0; i < NX; i++) { const n = j * NX + i; if (mat[n] !== WATER) continue;
