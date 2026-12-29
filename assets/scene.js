@@ -2,6 +2,8 @@
 // King's College, Cambridge: a small 3D model drawn as text.
 // Units are roughly metres. x runs south (right), y up, z east (away from us).
 // The Chapel's west front stands at z = 0 and the river is in front of the lawn.
+// Buildings, river and viewpoint are placed from OpenStreetMap, so this is what
+// a photo from the west bank beside King's Bridge takes in.
 {
 const $ = i => document.getElementById(i);
 const STONE = 1, GREEN = 2, WATER = 3, shapes = [];
@@ -51,67 +53,67 @@ for (const [x, z] of [[-9, 0], [9, 0], [-9, 88], [9, 88]]) {
 }
 
 // Gibbs Building: 17 bays, three storeys on a basement, pediment over the arch
-const GX = 25, GW = 72, GZ = 28, GM = GX + GW / 2;
+const GX = 18, GW = 72, GZ = -7.5, GM = GX + GW / 2;
 const gibbs = (x, y, z, f) => {
   if (f === 0) return .86;
   if (f === 1) return .8;
   const u = x - GM, b = GW / 17, p = mod(u + b / 2, b) - b / 2;
   if (y > 16.2) return .84;
   if (y > 15) return y < 15.5 ? .2 : .9;
-  // The sun is on the right, so the arch section throws a shadow to its left
-  const dark = u < -6.6 && u > -9.8 ? .45 : y > 14 ? .6 : 1;
   if (Math.abs(u) < b * 1.5) {
     if (arch(u, y, 2.3, 7.2, 1)) return .03;
     if (y > 9.8 && y < 9.8 + 4 * Math.sqrt(Math.max(0, 1 - (u / 4.2) ** 2))) return Math.abs(Math.abs(u) - 1.5) < .3 ? .6 : .08;
-    return .72;
+    return .78;
   }
-  if (Math.abs(y - 4.3) < .28) return .28 * dark;
-  const w = Math.abs(p) < .85;
-  if (w && ((y > 1.4 && y < 3.2) || (y > 5.4 && y < 8.9) || (y > 10.4 && y < 13.4))) return .07;
-  return (y < 4 ? .5 : .72) * dark;
+  if (Math.abs(y - 4.3) < .28) return .28;
+  if (Math.abs(p) < .85 && ((y > 1.4 && y < 3.2) || (y > 5.4 && y < 8.9) || (y > 10.4 && y < 13.4))) return .07;
+  return y < 4 ? .5 : .72;
 };
-box(GX, GX + GW, 0, 17.2, GZ, GZ + 15, gibbs);
-box(GM - 6.6, GM + 6.6, 0, 16.2, GZ - 5, GZ, gibbs);
-box(GM - 7.4, GM + 7.4, 16.2, 21, GZ - 5.4, GZ + 4, (x, y, z, f) => {
+box(GX, GX + GW, 0, 17.2, GZ, GZ + 14.5, gibbs);
+box(GM - 6.6, GM + 6.6, 0, 16.2, GZ - 1.5, GZ, gibbs);
+box(GM - 7.4, GM + 7.4, 16.2, 21, GZ - 1.8, GZ + 3, (x, y, z, f) => {
   const top = 21 - Math.abs(x - GM) * .62;
-  return y > top ? -1 : f !== 2 ? .3 : y > top - .7 || y < 16.9 ? .3 : .92;
+  return y > top ? -1 : f !== 2 ? .5 : y > top - .7 || y < 16.9 ? .3 : .85;
 });
-// The roof slopes back behind the parapet, and in from both ends
-for (let i = 0; i < 5; i++) box(GX + 1.5 + i * 1.3, GX + GW - 1.5 - i * 1.3, 17.2 + i * .6, 17.8 + i * .6, GZ + 1.5 + i * 1.3, GZ + 13.5 - i * 1.3, () => .38);
-for (let i = 0; i < 6; i++) { const x = GX + 6 + i * 12; box(x - 1.1, x + 1.1, 17, 22.4, GZ + 6, GZ + 8, (x, y, z, f) => y > 21.6 ? .3 : LIT[f]); }
+for (let i = 0; i < 6; i++) { const x = GX + 6 + i * 12; box(x - 1.1, x + 1.1, 17, 21.2, GZ + 6, GZ + 8); }
 
-// Left edge: the side of Clare that runs along the lawn
-box(-28, -17, 0, 15.4, -70, 30, (x, y, z, f) => {
-  if (f !== 0) return .6;
-  const p = Math.abs(mod(z, 4.4) - 2.2);
-  if (y > 13.6) return y > 14.7 ? .5 : .95;
+// Clare, Old Court, seen along its south side. 19 bays, with three chimney stacks
+box(-59, -18, 0, 15.4, -74, -9, (x, y, z, f) => {
+  if (f === 1) return .8;
+  const lit = f === 2 ? .66 : .9, w = f === 2 ? 41 / 12 : 65 / 19, p = Math.abs(mod(f === 2 ? x + 59 : z + 74, w) - w / 2);
+  if (y > 13.6) return y > 14.6 ? lit * .55 : lit;
   if (Math.abs(y - 5) < .3) return .4;
-  return p < 1 && ((y > 1.4 && y < 3.8) || (y > 6.4 && y < 8.8) || (y > 10.2 && y < 12.4)) ? .1 : .88;
+  return p < .85 && ((y > 1.4 && y < 3.8) || (y > 6.4 && y < 8.8) || (y > 10.2 && y < 12.4)) ? .08 : lit;
 });
-box(-27, -18.5, 15.4, 18, -70, 30, () => .4);
-box(-24, -21, 18, 25, -4.4, -1.6, (x, y, z, f) => y > 24 ? .3 : LIT[f]);
+box(-29, -19.5, 15.4, 18, -73, -10, (x, y, z, f) => f === 0 && Math.abs(mod(z + 74, 65 / 9) - 65 / 18) < 1 ? .8 : .4);
+for (const z of [-61, -41, -21]) box(-26, -23, 18, 24.5, z - 1.8, z + 1.8, (x, y, z, f) => y > 23.6 ? .3 : LIT[f]);
+// The Old Schools, behind in the gap
+box(-75, -34, 0, 15, 20, 85, (x, y, z, f) => y > 13.8 ? (mod(f === 2 ? x : z, 3) < 1.3 ? -1 : .55) : y > 7 && y < 11 && mod(f === 2 ? x : z, 5) < 2 ? .1 : .55, GREEN);
 
-// Right edge: the Old Lodge, low and Tudor, with battlements, bays and tall chimneys
-box(104, 117, 0, 12, -64, 74, (x, y, z, f) => {
-  if (f !== 0) return .7;
-  if (y > 10.8) return mod(z, 3.6) < 1.5 ? -1 : .66;
-  if (Math.abs(y - 9.8) < .3) return .3;
-  return Math.abs(mod(z, 6) - 3) < 1.5 && ((y > 1.4 && y < 4.2) || (y > 5.8 && y < 8.6)) ? .08 : .66;
-});
-box(101.8, 104, 0, 14.6, 18, 26, (x, y, z, f) =>
-  y > 13.2 ? (Math.abs(f === 2 ? x - 102.9 : z - 22) < .8 ? -1 : .74) : f === 0 && Math.abs(z - 22) < 2.6 && ((y > 1.4 && y < 4.4) || (y > 6 && y < 10.6)) ? .08 : .74);
-for (const z of [25, 56]) box(108, 110.4, 11, 21, z - 1.6, z + 1.6, (x, y, q, f) => y > 19.6 ? .3 : .7);
+// The Old Lodge and the range beyond it: low and Tudor, with battlements, bays and chimneys
+const lodge = (x, y, z, f) => {
+  if (f === 1) return .75;
+  const lit = f === 2 ? .84 : .62, u = f === 2 ? x : z;
+  if (y > 10.6) return mod(u, 3.2) < 1.3 ? -1 : lit;
+  if (Math.abs(y - 9.7) < .3) return .3;
+  return Math.abs(mod(u, 5) - 2.5) < 1.2 && ((y > 1.4 && y < 4.2) || (y > 5.6 && y < 8.6)) ? .08 : lit;
+};
+box(100, 115, 0, 11.6, -64, 0, lodge);
+box(98, 114, 0, 12.6, 0, 80, lodge);
+for (const z of [-55, -36, -10]) box(97.6, 100, 0, 13, z - 3, z + 3, (x, y, q, f) =>
+  y > 11.8 ? (Math.abs(f === 2 ? x - 98.8 : q - z) < .6 ? -1 : .8) : (f === 2 || Math.abs(q - z) < 1.9) && ((y > 1.4 && y < 4.4) || (y > 5.6 && y < 9.4)) && (f !== 2 || Math.abs(x - 98.8) < .7) ? .08 : f === 2 ? .84 : .62);
+for (const z of [-58, -46, -30, -14, 10, 34]) box(105, 107, 10, 17.5, z - 1.4, z + 1.4, (x, y, q, f) => y > 16.4 ? .3 : LIT[f]);
 
 // Trees
-tree(-44, 13, 40, 11, 14);
+tree(-29, 5.5, 9, 4.5, 6);
 
 // The punt, which drifts along the river
 const punt = [
-  { k: 0, dx0: -4.2, dx1: 4.2, y0: 0, y1: .75, z0: -76, z1: -74.6, tex: (x, y) => y > .55 ? .8 : .12 },
-  { k: 0, dx0: 3.1, dx1: 3.65, y0: .75, y1: 2.05, z0: -75.6, z1: -75, tex: () => .1 },
-  { k: 0, dx0: 3.18, dx1: 3.57, y0: 2.1, y1: 2.55, z0: -75.6, z1: -75, tex: () => .3 },
-  { k: 0, dx0: 3.95, dx1: 4.1, y0: 0, y1: 4.4, z0: -75.6, z1: -75.4, tex: () => .2 },
-  { k: 0, dx0: -1.6, dx1: -1, y0: .75, y1: 1.6, z0: -75.6, z1: -75, tex: () => .15 },
+  { k: 0, dx0: -4.2, dx1: 4.2, y0: -1.6, y1: -0.85, z0: -119, z1: -117.6, tex: (x, y) => y > -1.05 ? .8 : .12 },
+  { k: 0, dx0: 3.1, dx1: 3.65, y0: -0.85, y1: 0.45, z0: -118.6, z1: -118, tex: () => .1 },
+  { k: 0, dx0: 3.18, dx1: 3.57, y0: 0.5, y1: 0.95, z0: -118.6, z1: -118, tex: () => .3 },
+  { k: 0, dx0: 3.95, dx1: 4.1, y0: -1.6, y1: 2.8, z0: -118.6, z1: -118.4, tex: () => .2 },
+  { k: 0, dx0: -1.6, dx1: -1, y0: -0.85, y1: 0, z0: -118.6, z1: -118, tex: () => .15 },
 ].map(p => ({ ...p, x0: 0, x1: 0, mat: STONE }));
 
 // Glyphs: measure how much ink each character puts in a 2 x 3 grid, then match shapes
@@ -143,44 +145,49 @@ function pick(a) {
   seen[key] = best; return glyphs[best].ch;
 }
 
-let cols = 0, rows = 0, NX = 0, NY = 0, dep, ink, mat, dark = false;
-const SPAN = 1.04, LEFT = -.8, TOP = .345, LOW = -.2;
+// Where we stand (x, height, z), how far we turn left, and how much we see.
+// This is the west bank by King's Bridge. The view stays still. Only the river and the punt move.
+const EYE = [80, 3, -146], TURN = .3, LEFT = -.6, SPAN = 1.175, TOP = .305, LOW = -.205, WATER_Y = -1.6;
+// The river bank runs very slightly at an angle
+const bank = x => -117 + (80 - x) * .09;
+const COS = Math.cos(TURN), SIN = Math.sin(TURN);
+let cols = 0, rows = 0, NX = 0, NY = 0, dep, ink, mat, fixed, dark = false, drawn = null;
 function size() {
   const w = $('scene').clientWidth; if (!w) return;
-  cols = Math.round(Math.max(120, Math.min(210, w / 5)));
+  cols = Math.round(Math.max(130, Math.min(236, w / 5)));
   const px = w / cols, cell = SPAN / cols;
   rows = Math.round((TOP - LOW) / (cell * LINE / .6));
   for (const p of $('scene').children) p.style.fontSize = px / .6 + 'px';
-  NX = cols * 2; NY = rows * 3; dep = new Float32Array(NX * NY); ink = new Float32Array(NX * NY); mat = new Uint8Array(NX * NY);
+  NX = cols * 2; NY = rows * 3; dep = new Float32Array(NX * NY); ink = new Float32Array(NX * NY); mat = new Uint8Array(NX * NY); drawn = null;
 }
-function draw(time) {
-  if (!glyphs.length || !cols) return;
-  const ox = 75, oy = 9, oz = -130, left = LEFT; // where we stand, which stays still
-  const du = SPAN / NX, dv = (TOP - LOW) / NY;
-  const tone = L => dark ? .06 + L * .86 : .97 - L * .95;
-  dep.fill(1e9); ink.fill(0); mat.fill(0);
-  const px = 60 + 75 * Math.sin(time * .035);
-  for (const p of punt) { p.x0 = px + p.dx0; p.x1 = px + p.dx1; }
-  for (const s of [...shapes, ...punt]) {
-    let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
-    for (const z of [s.z0 - oz, s.z1 - oz]) { a = Math.min(a, (s.x0 - ox) / z); b = Math.max(b, (s.x1 - ox) / z); c = Math.min(c, (s.y0 - oy) / z); d = Math.max(d, (s.y1 - oy) / z); }
-    const i0 = Math.max(0, Math.floor((a - left) / du - .5)), i1 = Math.min(NX - 1, Math.ceil((b - left) / du)), j0 = Math.max(0, Math.floor((TOP - d) / dv - .5)), j1 = Math.min(NY - 1, Math.ceil((TOP - c) / dv));
-    for (let j = j0; j <= j1; j++) { const v = TOP - (j + .5) * dv; for (let i = i0; i <= i1; i++) {
-      const u = left + (i + .5) * du, n = j * NX + i; let t, L;
+const tone = L => dark ? .06 + L * .86 : .97 - L * .95;
+// Draw one shape: find the part of the picture it covers, then follow a ray through each point
+function cast(s) {
+  const [ox, oy, oz] = EYE, du = SPAN / NX, dv = (TOP - LOW) / NY;
+  let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
+  for (const x of [s.x0 - ox, s.x1 - ox]) for (const z of [s.z0 - oz, s.z1 - oz]) {
+    const far = z * COS - x * SIN, u = (x * COS + z * SIN) / far;
+    a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, (s.y0 - oy) / far); d = Math.max(d, (s.y1 - oy) / far);
+  }
+  const i0 = Math.max(0, Math.floor((a - LEFT) / du - .5)), i1 = Math.min(NX - 1, Math.ceil((b - LEFT) / du)), j0 = Math.max(0, Math.floor((TOP - d) / dv - .5)), j1 = Math.min(NY - 1, Math.ceil((TOP - c) / dv));
+  for (let i = i0; i <= i1; i++) {
+    const u = LEFT + (i + .5) * du, dx = u * COS - SIN, dz = COS + u * SIN;
+    for (let j = j0; j <= j1; j++) {
+      const v = TOP - (j + .5) * dv, n = j * NX + i; let t, L;
       if (s.k === 0) {
-        const xa = ((u > 0 ? s.x0 : s.x1) - ox) / u, xb = ((u > 0 ? s.x1 : s.x0) - ox) / u, ya = ((v > 0 ? s.y0 : s.y1) - oy) / v, yb = ((v > 0 ? s.y1 : s.y0) - oy) / v, za = s.z0 - oz;
-        t = Math.max(xa, ya, za); if (t > Math.min(xb, yb, s.z1 - oz) || t >= dep[n]) continue;
-        const f = t === za ? 2 : t === xa ? 0 : 1;
-        L = s.tex ? s.tex(ox + u * t, oy + v * t, oz + t, f) : LIT[f];
+        const xa = ((dx > 0 ? s.x0 : s.x1) - ox) / dx, xb = ((dx > 0 ? s.x1 : s.x0) - ox) / dx, ya = ((v > 0 ? s.y0 : s.y1) - oy) / v, yb = ((v > 0 ? s.y1 : s.y0) - oy) / v, za = (s.z0 - oz) / dz;
+        t = Math.max(xa, ya, za); if (t > Math.min(xb, yb, (s.z1 - oz) / dz) || t >= dep[n]) continue;
+        const f = t === za ? 2 : t === xa ? (dx > 0 ? 3 : 0) : 1;
+        L = s.tex ? s.tex(ox + dx * t, oy + v * t, oz + dz * t, f) : LIT[f];
         if (L < 0) continue;
       } else if (s.k === 1) {
-        const ex = ox - s.cx, ez = oz - s.cz, A = u * u + 1, B = ex * u + ez, C = ex * ex + ez * ez - s.r * s.r, D = B * B - A * C;
+        const ex = ox - s.cx, ez = oz - s.cz, A = dx * dx + dz * dz, B = ex * dx + ez * dz, C = ex * ex + ez * ez - s.r * s.r, D = B * B - A * C;
         if (D < 0) continue; t = (-B - Math.sqrt(D)) / A; const y = oy + v * t;
         if (y < s.y0 || y > s.y1 || t >= dep[n]) continue;
-        const nx = (ex + u * t) / s.r, m = s.tex ? s.tex(y, Math.asin(Math.max(-1, Math.min(1, nx)))) : 1;
+        const nx = (ex + dx * t) / s.r, m = s.tex ? s.tex(y, Math.asin(Math.max(-1, Math.min(1, nx)))) : 1;
         L = (.58 + .4 * nx) * m;
       } else {
-        const ex = (ox - s.cx) / s.r, ey = (oy - s.cy) / s.h, ez = (oz - s.cz) / s.r, p = u / s.r, q = v / s.h, w = 1 / s.r;
+        const ex = (ox - s.cx) / s.r, ey = (oy - s.cy) / s.h, ez = (oz - s.cz) / s.r, p = dx / s.r, q = v / s.h, w = dz / s.r;
         const A = p * p + q * q + w * w, B = ex * p + ey * q + ez * w, C = ex * ex + ey * ey + ez * ez, D = B * B - A * (C - 1);
         if (D < 0) continue; t = (-B - Math.sqrt(D)) / A; if (t >= dep[n]) continue;
         const nx = ex + p * t, ny = ey + q * t, leaf = hash(Math.round(nx * s.r * .9), Math.round(ny * s.h * .9), s.cx);
@@ -188,15 +195,34 @@ function draw(time) {
         L = .56 + .2 * nx + .24 * ny + (leaf - .5) * .16;
       }
       dep[n] = t; ink[n] = tone(Math.max(0, Math.min(1, L))); mat[n] = s.mat;
-    } }
+    }
   }
-  // Lawn, with mown stripes running up to the buildings, then the river
-  for (let j = 0; j < NY; j++) { const v = TOP - (j + .5) * dv; if (v >= 0) continue; const t = -oy / v, z = oz + t;
-    for (let i = 0; i < NX; i++) { const n = j * NX + i; if (t >= dep[n]) continue; const x = ox + (left + (i + .5) * du) * t;
-      if (z > -62) { mat[n] = GREEN; ink[n] = z < -60 ? .75 : z > 200 ? 0 : (mod(x, 14) < 7 ? .2 : .36) * (z > -7 && z < -3 ? .2 : 1); continue; }
-      const wob = Math.sin(z * 1.9 + time * 1.3 + Math.sin(x * .13)) * 2.2, m = Math.round((TOP - (-v - 2 * oy / 150)) / dv), k = Math.max(0, Math.min(NX - 1, Math.round(i + wob)));
+}
+function draw(time) {
+  if (!glyphs.length || !cols) return;
+  const [ox, oy, oz] = EYE, du = SPAN / NX, dv = (TOP - LOW) / NY;
+  // The buildings, trees and striped lawn only need drawing once
+  if (drawn !== dark) {
+    dep.fill(1e9); ink.fill(0); mat.fill(0); shapes.forEach(cast);
+    for (let j = 0; j < NY; j++) { const v = TOP - (j + .5) * dv; if (v >= 0) continue; const t = -oy / v;
+      for (let i = 0; i < NX; i++) { const n = j * NX + i; if (t >= dep[n]) continue;
+        const u = LEFT + (i + .5) * du, x = ox + (u * COS - SIN) * t, z = oz + (COS + u * SIN) * t;
+        const edge = bank(x), z2 = oz + (COS + u * SIN) * t * (oy - WATER_Y) / oy;
+        if (z > edge) { mat[n] = GREEN; ink[n] = z > 200 ? 0 : (mod(x, 14) < 7 ? .2 : .36) * (z > -16 && z < -11 && x > -13 ? .2 : 1); }
+        else if (z2 > edge) { mat[n] = GREEN; ink[n] = z2 - edge < 2.2 ? .8 : .1; }
+        else mat[n] = WATER;
+      } }
+    fixed = [dep.slice(), ink.slice(), mat.slice()]; drawn = dark;
+  }
+  dep.set(fixed[0]); ink.set(fixed[1]); mat.set(fixed[2]);
+  const px = 62 + 12 * Math.sin(time * .05);
+  for (const p of punt) { p.x0 = px + p.dx0; p.x1 = px + p.dx1; cast(p); }
+  for (let j = 0; j < NY; j++) { const v = TOP - (j + .5) * dv; if (v >= 0) continue; const t = (WATER_Y - oy) / v;
+    for (let i = 0; i < NX; i++) { const n = j * NX + i; if (mat[n] !== WATER) continue;
+      const u = LEFT + (i + .5) * du, x = ox + (u * COS - SIN) * t, z = oz + (COS + u * SIN) * t;
+      const wob = Math.sin(z * 1.9 + time * 1.3 + Math.sin(x * .13)) * 2.2, m = Math.round((TOP - (-v - 2 * (oy - WATER_Y) / 140)) / dv), k = Math.max(0, Math.min(NX - 1, Math.round(i + wob)));
       const r = m >= 0 && m < j ? ink[m * NX + k] : 0, wave = Math.sin(x * .32 + z * 2.3 + time * .9) + Math.sin(x * .11 - z * 1.4 - time * .6);
-      mat[n] = WATER; ink[n] = Math.min(1, r * .42 + (wave > 1 ? .26 : .04));
+      ink[n] = Math.min(1, r * .3 + (wave > 1 ? .24 : .02));
     } }
   const out = ['', '', ''], six = new Array(6), hit = [0, 0, 0, 0];
   for (let y = 0; y < rows; y++) { for (let x = 0; x < cols; x++) {
