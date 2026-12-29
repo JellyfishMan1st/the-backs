@@ -56,25 +56,29 @@ const gibbs = (x, y, z, f) => {
   if (f === 0) return .86;
   if (f === 1) return .8;
   const u = x - GM, b = GW / 17, p = mod(u + b / 2, b) - b / 2;
-  if (y > 16.2) return mod(x, .9) < .35 ? .35 : .74;
+  if (y > 16.2) return .84;
   if (y > 15) return y < 15.5 ? .2 : .9;
+  // The sun is on the right, so the arch section throws a shadow to its left
+  const dark = u < -6.6 && u > -9.8 ? .45 : y > 14 ? .6 : 1;
   if (Math.abs(u) < b * 1.5) {
     if (arch(u, y, 2.3, 7.2, 1)) return .03;
     if (y > 9.8 && y < 9.8 + 4 * Math.sqrt(Math.max(0, 1 - (u / 4.2) ** 2))) return Math.abs(Math.abs(u) - 1.5) < .3 ? .6 : .08;
     return .72;
   }
-  if (Math.abs(y - 4.3) < .28) return .28;
+  if (Math.abs(y - 4.3) < .28) return .28 * dark;
   const w = Math.abs(p) < .85;
   if (w && ((y > 1.4 && y < 3.2) || (y > 5.4 && y < 8.9) || (y > 10.4 && y < 13.4))) return .07;
-  return y < 4 ? .5 : .66;
+  return (y < 4 ? .5 : .72) * dark;
 };
 box(GX, GX + GW, 0, 17.2, GZ, GZ + 15, gibbs);
-box(GM - 6.6, GM + 6.6, 0, 16.2, GZ - 1.2, GZ, gibbs);
-box(GM - 7.4, GM + 7.4, 16.2, 21, GZ - 1.4, GZ, (x, y, z, f) => {
+box(GM - 6.6, GM + 6.6, 0, 16.2, GZ - 5, GZ, gibbs);
+box(GM - 7.4, GM + 7.4, 16.2, 21, GZ - 5.4, GZ + 4, (x, y, z, f) => {
   const top = 21 - Math.abs(x - GM) * .62;
-  return f !== 2 || y > top ? -1 : y > top - .7 || y < 16.9 ? .3 : .82;
+  return y > top ? -1 : f !== 2 ? .3 : y > top - .7 || y < 16.9 ? .3 : .92;
 });
-for (let i = 0; i < 6; i++) { const x = GX + 6 + i * 12; box(x - 1.1, x + 1.1, 17, 21.2, GZ + 6, GZ + 8); }
+// The roof slopes back behind the parapet, and in from both ends
+for (let i = 0; i < 5; i++) box(GX + 1.5 + i * 1.3, GX + GW - 1.5 - i * 1.3, 17.2 + i * .6, 17.8 + i * .6, GZ + 1.5 + i * 1.3, GZ + 13.5 - i * 1.3, () => .38);
+for (let i = 0; i < 6; i++) { const x = GX + 6 + i * 12; box(x - 1.1, x + 1.1, 17, 22.4, GZ + 6, GZ + 8, (x, y, z, f) => y > 21.6 ? .3 : LIT[f]); }
 
 // Left edge: the side of Clare that runs along the lawn
 box(-28, -17, 0, 15.4, -70, 30, (x, y, z, f) => {
