@@ -76,9 +76,30 @@ box(GM - 7.4, GM + 7.4, 16.2, 21, GZ - 1.4, GZ, (x, y, z, f) => {
 });
 for (let i = 0; i < 6; i++) { const x = GX + 6 + i * 12; box(x - 1.1, x + 1.1, 17, 21.2, GZ + 6, GZ + 8); }
 
+// Left edge: the side of Clare that runs along the lawn
+box(-28, -17, 0, 15.4, -70, 30, (x, y, z, f) => {
+  if (f !== 0) return .6;
+  const p = Math.abs(mod(z, 4.4) - 2.2);
+  if (y > 13.6) return y > 14.7 ? .5 : .95;
+  if (Math.abs(y - 5) < .3) return .4;
+  return p < 1 && ((y > 1.4 && y < 3.8) || (y > 6.4 && y < 8.8) || (y > 10.2 && y < 12.4)) ? .1 : .88;
+});
+box(-27, -18.5, 15.4, 18, -70, 30, () => .4);
+box(-24, -21, 18, 25, -4.4, -1.6, (x, y, z, f) => y > 24 ? .3 : LIT[f]);
+
+// Right edge: the Old Lodge, low and Tudor, with battlements, bays and tall chimneys
+box(104, 117, 0, 12, -64, 74, (x, y, z, f) => {
+  if (f !== 0) return .7;
+  if (y > 10.8) return mod(z, 3.6) < 1.5 ? -1 : .66;
+  if (Math.abs(y - 9.8) < .3) return .3;
+  return Math.abs(mod(z, 6) - 3) < 1.5 && ((y > 1.4 && y < 4.2) || (y > 5.8 && y < 8.6)) ? .08 : .66;
+});
+box(101.8, 104, 0, 14.6, 18, 26, (x, y, z, f) =>
+  y > 13.2 ? (Math.abs(f === 2 ? x - 102.9 : z - 22) < .8 ? -1 : .74) : f === 0 && Math.abs(z - 22) < 2.6 && ((y > 1.4 && y < 4.4) || (y > 6 && y < 10.6)) ? .08 : .74);
+for (const z of [25, 56]) box(108, 110.4, 11, 21, z - 1.6, z + 1.6, (x, y, q, f) => y > 19.6 ? .3 : .7);
+
 // Trees
-tree(-25, 9, 14, 9, 9); tree(-39, 13, 24, 11, 14); tree(-19, 4.5, 2, 5, 5);
-tree(104, 12, 20, 9, 12); tree(114, 15, 32, 13, 15); tree(101, 6, 6, 5.5, 6);
+tree(-44, 13, 40, 11, 14);
 
 // The punt, which drifts along the river
 const punt = [
@@ -130,7 +151,7 @@ function size() {
 }
 function draw(time) {
   if (!glyphs.length || !cols) return;
-  const ox = 75 + 7 * Math.sin(time * .13), oy = 9, oz = -130, left = LEFT - (ox - 75) / 150;
+  const ox = 75, oy = 9, oz = -130, left = LEFT; // where we stand, which stays still
   const du = SPAN / NX, dv = (TOP - LOW) / NY;
   const tone = L => dark ? .06 + L * .86 : .97 - L * .95;
   dep.fill(1e9); ink.fill(0); mat.fill(0);
